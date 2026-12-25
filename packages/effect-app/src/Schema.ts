@@ -363,11 +363,11 @@ export interface WithOptionalSpan {
   [SpanId]?: Tracer.Span
 }
 
-export const Email = EmailT.pipe(withDefaultMake)
+export const Email = /*#__PURE__*/ EmailT.pipe(withDefaultMake)
 
 export type Email = EmailType
 
-export const PhoneNumber = PhoneNumberT.pipe(withDefaultMake)
+export const PhoneNumber = /*#__PURE__*/ PhoneNumberT.pipe(withDefaultMake)
 
 export type PhoneNumber = PhoneNumberType
 

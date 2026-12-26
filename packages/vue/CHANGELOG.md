@@ -1,5 +1,12 @@
 # @effect-app/vue
 
+## 4.2.2
+
+### Patch Changes
+
+- Updated dependencies [3bed648]
+  - effect-app@4.2.2
+
 ## 4.2.1
 
 ### Patch Changes

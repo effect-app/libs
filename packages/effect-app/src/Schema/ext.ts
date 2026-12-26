@@ -451,7 +451,7 @@ export type WithDefaults<Self extends S.Top> = (i: Self["Encoded"], options?: Sc
 //   : never
 
 /** Union of core `Schema.Date` (Date objects) and string-encoded `DateFromString`, with default helpers. */
-export const inputDate = extendM(S.Union([S.Date, DateFromString]), (s) => ({
+export const inputDate = /*#__PURE__*/ extendM(S.Union([S.Date, DateFromString]), (s) => ({
   /**
    * Construction-only default `new Date()`. Applied only when the field is
    * omitted from `.make(...)` input. NOT applied during decode — cannot be

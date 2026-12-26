@@ -33,7 +33,7 @@
     "testsuite-packages": "pnpm packages testsuite",
     "watch-packages": "pnpm packages build && pnpm packages watch",
     "build:tsc": "pnpm check && node scripts/rewrite-dist-declaration-imports.mjs && node scripts/annotate-pure-calls.mjs packages/effect-app/dist packages/infra/dist packages/vue/dist && pnpm check:tree-shaking",
-    "check:tree-shaking": "node scripts/check-tree-shaking.mjs",
+    "check:tree-shaking": "node --test --test-reporter=dot scripts/annotate-pure-calls.test.mjs && node scripts/check-tree-shaking.mjs",
     "check": "tsrs --build ./tsconfig.all.json",
     "watch": "pnpm build:tsc --watch",
     "build": "cd packages/eslint-shared-config && pnpm build && cd ../.. && pnpm build:tsc && cd packages/vue-components && pnpm build",

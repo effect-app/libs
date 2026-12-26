@@ -221,7 +221,7 @@ export interface StringIdSchema extends S.declareConstructor<StringId, string, r
     S.declareConstructor<StringId, string, readonly [], StringId>
   >
 }
-export const StringId: StringIdSchema = extendM(StringIdSchemaBase, (s) => ({
+export const StringId: StringIdSchema = /*#__PURE__*/ extendM(StringIdSchemaBase, (s) => ({
   make: makeStringId,
   /**
    * Construction-only default: fresh `nanoid()`-shaped `StringId`. Applied

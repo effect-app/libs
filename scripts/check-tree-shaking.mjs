@@ -1,28 +1,36 @@
 /**
- * Fails when a built module has code that bundlers must keep although nobody uses its exports.
- * Every module is bundled alone, with nothing of it in use. Known exceptions are listed here.
+ * Fails when a built module has code that bundlers must keep although nobody uses its exports, or when
+ * they drop code that has to stay. Every module is bundled alone, with nothing of it in use. The effects
+ * that are known to stay are listed here.
  *
  * Usage, after `pnpm build:tsc`: node scripts/check-tree-shaking.mjs
  */
 import { readdir } from "node:fs/promises"
 import { join } from "node:path"
+import ts from "typescript"
 import { build } from "vite"
 
 const packages = ["effect-app", "infra", "vue"]
 
-const staticLayer = "a static layer reads `this.make`"
+/** What stays of a module: a part of each statement that has an effect. */
 const known = {
-  "effect-app/Model/filter/types/path/eager.js": "type tests",
-  "effect-app/Schema/ext.js": "Date, Boolean and Number extend effect's own schemas",
-  "effect-app/migration/nativeEffect.js": "fills a table in a loop",
-  "effect-app/toast.js": "static accessors get `this`",
-  "effect-app/withToast.js": staticLayer,
-  "infra/CUPS.js": staticLayer,
-  "infra/MainFiberSet.js": staticLayer,
-  "infra/Store/codeFilter.js": "uses eval",
-  "vue/commander.js": staticLayer,
-  "vue/confirm.js": staticLayer,
-  "vue/intl.js": "static accessors get `this`"
+  // Type tests.
+  "effect-app/Model/filter/types/path/eager.js": ["expectTypeOf()"],
+  // These extend effect's own schemas and must not get lost.
+  "effect-app/Schema/ext.js": ["extendM(S.Date,", "Object.assign(S.Boolean,", "Object.assign(S.Number,"],
+  // Fills a table.
+  "effect-app/migration/nativeEffect.js": ["for (const replacement of nativeEffectReplacements)"],
+  // Static accessors get `this`.
+  "effect-app/toast.js": ['Context.Opaque()("Toast")'],
+  "vue/intl.js": ['Context.Opaque()("I18n")'],
+  // A static layer reads `this.make`.
+  "effect-app/withToast.js": ['Context.Service()("WithToast"'],
+  "infra/CUPS.js": ["class CUPS extends"],
+  "infra/MainFiberSet.js": ['Context.Service()("MainFiberSet"'],
+  "vue/commander.js": ['Context.Service()("Commander"'],
+  "vue/confirm.js": ["class Confirm extends"],
+  // Has no effect, but `eval` could use every declaration.
+  "infra/Store/codeFilter.js": []
 }
 
 const root = join(import.meta.dirname, "..")
@@ -56,30 +64,43 @@ const bundleUnused = async (file) => {
   return result.output[0].code.replace(/^(?:import|export) .*$|^\/\/.*$/gm, "").trim()
 }
 
-const kept = new Map()
+/** The statements that have an effect. Declarations are only there because these, or `eval`, use them. */
+const effectsIn = (code) =>
+  ts
+    .createSourceFile("kept.js", code, ts.ScriptTarget.Latest, true)
+    .statements.filter((statement) => !ts.isVariableStatement(statement) && !ts.isDeclarationStatement(statement))
+    .map((statement) => statement.getText())
+
+const problems = []
 let count = 0
+let kept = 0
 for (const name of packages) {
   const dist = join(root, "packages", name, "dist")
   for (const entry of await readdir(dist, { recursive: true })) {
     if (!entry.endsWith(".js")) continue
     count++
+    const module = `${name}/${entry}`
     const code = await bundleUnused(join(dist, entry))
-    if (code !== "") kept.set(`${name}/${entry}`, code)
+    if (code !== "") kept++
+    const expected = known[module]
+    const effects = effectsIn(code)
+    const unexpected = effects.filter((effect) => !expected?.some((part) => effect.includes(part)))
+    if (code !== "" && expected === undefined && unexpected.length === 0) unexpected.push(code)
+    for (const effect of unexpected) {
+      problems.push(`${module} keeps this even when unused:\n${effect.slice(0, 1_000).replace(/^/gm, "    ")}\n`)
+    }
+    for (const part of expected ?? []) {
+      if (!effects.some((effect) => effect.includes(part))) problems.push(`${module} loses \`${part}\` when unused`)
+    }
+    if (code === "" && expected?.length === 0) problems.push(`${module} is dropped now: remove it from \`known\``)
   }
 }
 
-const unexpected = [...kept].filter(([module]) => !(module in known))
-const gone = Object.keys(known).filter((module) => !kept.has(module))
-for (const [module, code] of unexpected) {
-  console.error(`${module} keeps this even when unused:\n${code.slice(0, 1_000).replace(/^/gm, "    ")}\n`)
-}
-if (unexpected.length > 0) {
+if (problems.length > 0) {
+  console.error(problems.join("\n"))
   console.error("Initializers may only build values, effects go into statements: see scripts/annotate-pure-calls.mjs")
+  process.exit(1)
 }
-for (const module of gone) {
-  console.error(`${module} is dropped now: remove it from \`known\` in scripts/check-tree-shaking.mjs`)
-}
-if (unexpected.length + gone.length > 0) process.exit(1)
 console.log(
-  `tree shaking: ${count - kept.size} of ${count} modules are dropped when unused, ${kept.size} are known not to be`
+  `tree shaking: ${count - kept} of ${count} modules are dropped when unused, ${kept} keep what they are known to keep`
 )

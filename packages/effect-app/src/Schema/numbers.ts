@@ -27,7 +27,7 @@ export interface PositiveIntSchema extends BrandedSchema<S.Int, PositiveInt> {
   (i: number, options?: SchemaAST.ParseOptions): PositiveInt
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Int, PositiveInt>>
 }
-export const PositiveInt: PositiveIntSchema = extendM(
+export const PositiveInt: PositiveIntSchema = /*#__PURE__*/ extendM(
   S.Int.pipe(
     S.check(S.isGreaterThan(0)),
     fromBrand<PositiveInt>(nominal<PositiveInt>(), { identifier: "PositiveInt", jsonSchema: {} }),
@@ -50,7 +50,7 @@ export interface NonNegativeIntSchema extends BrandedSchema<S.Int, NonNegativeIn
   (i: number, options?: SchemaAST.ParseOptions): NonNegativeInt
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Int, NonNegativeInt>>
 }
-export const NonNegativeInt: NonNegativeIntSchema = extendM(
+export const NonNegativeInt: NonNegativeIntSchema = /*#__PURE__*/ extendM(
   S.Int.pipe(
     S.check(S.isGreaterThanOrEqualTo(0)),
     fromBrand<NonNegativeInt>(nominal<NonNegativeInt>(), {
@@ -76,7 +76,7 @@ export interface IntSchema extends BrandedSchema<S.Int, Int> {
   (i: number, options?: SchemaAST.ParseOptions): Int
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Int, Int>>
 }
-export const Int: IntSchema = extendM(
+export const Int: IntSchema = /*#__PURE__*/ extendM(
   S.Int.pipe(fromBrand<Int>(nominal<Int>(), { identifier: "Int", jsonSchema: {} }), withDefaultMake),
   (s) => ({
     /**
@@ -99,7 +99,7 @@ export interface PositiveNumberSchema extends BrandedSchema<S.Finite, PositiveNu
   (i: number, options?: SchemaAST.ParseOptions): PositiveNumber
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Finite, PositiveNumber>>
 }
-export const PositiveNumber: PositiveNumberSchema = extendM(
+export const PositiveNumber: PositiveNumberSchema = /*#__PURE__*/ extendM(
   S.Finite.pipe(
     S.check(
       S.isGreaterThan(0, {
@@ -130,7 +130,7 @@ export interface NonNegativeNumberSchema extends BrandedSchema<S.Finite, NonNega
   (i: number, options?: SchemaAST.ParseOptions): NonNegativeNumber
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Finite, NonNegativeNumber>>
 }
-export const NonNegativeNumber: NonNegativeNumberSchema = extendM(
+export const NonNegativeNumber: NonNegativeNumberSchema = /*#__PURE__*/ extendM(
   S.Finite.pipe(
     S.check(
       S.isGreaterThanOrEqualTo(0, {
@@ -194,7 +194,7 @@ export interface Int32Schema extends BrandedSchema<S.Int, Int32> {
   (i: number, options?: SchemaAST.ParseOptions): Int32
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Int, Int32>>
 }
-export const Int32: Int32Schema = extendM(
+export const Int32: Int32Schema = /*#__PURE__*/ extendM(
   S.Int.pipe(
     S.check(S.isGreaterThanOrEqualTo(INT32_MIN), isInt32Maximum()),
     fromBrand<Int32>(nominal<Int32>(), { identifier: "Int32", jsonSchema: {} }),
@@ -218,7 +218,7 @@ export interface NonNegativeInt32Schema extends BrandedSchema<S.Int, NonNegative
   (i: number, options?: SchemaAST.ParseOptions): NonNegativeInt32
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Int, NonNegativeInt32>>
 }
-export const NonNegativeInt32: NonNegativeInt32Schema = extendM(
+export const NonNegativeInt32: NonNegativeInt32Schema = /*#__PURE__*/ extendM(
   S.Int.pipe(
     S.check(S.isGreaterThanOrEqualTo(0), isInt32Maximum()),
     fromBrand<NonNegativeInt32>(nominal<NonNegativeInt32>(), { identifier: "NonNegativeInt32", jsonSchema: {} }),
@@ -242,7 +242,7 @@ export interface PositiveInt32Schema extends BrandedSchema<S.Int, PositiveInt32>
   (i: number, options?: SchemaAST.ParseOptions): PositiveInt32
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Int, PositiveInt32>>
 }
-export const PositiveInt32: PositiveInt32Schema = extendM(
+export const PositiveInt32: PositiveInt32Schema = /*#__PURE__*/ extendM(
   S.Int.pipe(
     // `>= 1` rather than `> 0`: same integer set, but an inclusive `minimum` that Java generators keep exact
     S.check(S.isGreaterThanOrEqualTo(1), isInt32Maximum()),
@@ -270,7 +270,7 @@ export interface NonNegativeNumber32Schema extends BrandedSchema<S.Finite, NonNe
   (i: number, options?: SchemaAST.ParseOptions): NonNegativeNumber32
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Finite, NonNegativeNumber32>>
 }
-export const NonNegativeNumber32: NonNegativeNumber32Schema = extendM(
+export const NonNegativeNumber32: NonNegativeNumber32Schema = /*#__PURE__*/ extendM(
   S.Finite.pipe(
     S.check(
       S.isGreaterThanOrEqualTo(0, {
@@ -308,7 +308,7 @@ export interface PositiveNumber32Schema extends BrandedSchema<S.Finite, Positive
   (i: number, options?: SchemaAST.ParseOptions): PositiveNumber32
   readonly withConstructorDefault: S.withConstructorDefault<BrandedSchema<S.Finite, PositiveNumber32>>
 }
-export const PositiveNumber32: PositiveNumber32Schema = extendM(
+export const PositiveNumber32: PositiveNumber32Schema = /*#__PURE__*/ extendM(
   S.Finite.pipe(
     S.check(
       S.isGreaterThanOrEqualTo(FLOAT32_MIN_POSITIVE, {

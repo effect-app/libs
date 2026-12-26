@@ -1,5 +1,11 @@
 # @effect-app/cli
 
+## 2.1.5
+
+### Patch Changes
+
+- 780ba25: Bundlers now drop what is unused: built modules mark the calls in their initializers as pure, `@effect-app/vue-components` declares its side effects, and the two command line programs declare theirs.
+
 ## 2.1.4
 
 ### Patch Changes

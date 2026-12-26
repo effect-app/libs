@@ -182,9 +182,9 @@ export class DatabaseError extends TaggedErrorClass<DatabaseError>()("DatabaseEr
   }
 }
 
-const MutationOnlyErrors = [InvalidStateError, OptimisticConcurrencyException] as const
-
-const GeneralErrors = [
+export const SupportedErrors = S.Union([
+  InvalidStateError,
+  OptimisticConcurrencyException,
   NotFoundError,
   NotLoggedInError,
   LoginError,
@@ -192,9 +192,7 @@ const GeneralErrors = [
   ValidationError,
   ServiceUnavailableError,
   DatabaseError
-] as const
-
-export const SupportedErrors = S.Union([...MutationOnlyErrors, ...GeneralErrors])
+])
 // .pipe(named("SupportedErrors"))
 // .pipe(withDefaultMake)
 export type SupportedErrors = S.Schema.Type<typeof SupportedErrors>

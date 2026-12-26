@@ -1,5 +1,12 @@
 # @effect-app/eslint-shared-config
 
+## 0.7.1
+
+### Patch Changes
+
+- Updated dependencies [780ba25]
+  - @effect-app/eslint-codegen-model@2.0.2
+
 ## 0.7.0
 
 ### Minor Changes

@@ -53,7 +53,8 @@ type ProvidedCodec<Self extends S.Top, R> = S.Codec<
   Exclude<Self["EncodingServices"], R>
 >
 
-const concurrencySetting = Effect.runSync(
+// Pure: only reads the setting.
+const concurrencySetting = /*#__PURE__*/ Effect.runSync(
   Config.Literal("unbounded", "SCHEMA_CONCURRENCY").pipe(
     Config.orElse(() => Config.Number("SCHEMA_CONCURRENCY")),
     Config.option
@@ -171,7 +172,7 @@ const realisticFiniteSamples = S.makeFilter<number>(() => undefined, {
 const FiniteSchema = S.Finite.pipe(S.check(realisticFiniteSamples))
 
 /** Like the default Schema `Finite` but with default helpers. */
-export const Finite = Object.assign(FiniteSchema, {
+export const Finite = /*#__PURE__*/ Object.assign(FiniteSchema, {
   /**
    * Construction-only default `0`. Applied only when the field is omitted
    * from `.make(...)` input. NOT applied during decode — cannot be used to

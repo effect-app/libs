@@ -203,7 +203,7 @@ const InvalidationSetRef = Context.Reference<InvalidationSetService>("effect-app
     drain: Effect.succeed([] as ReadonlyArray<InvalidationKey>)
   })
 })
-export const InvalidationSet = Object.assign(InvalidationSetRef, {
+export const InvalidationSet = /*#__PURE__*/ Object.assign(InvalidationSetRef, {
   /**
    * Shortcut for `InvalidationSet.use(_ => _.add(input))`. Accepts a single
    * `InvalidationKeyInput` or an array of them.

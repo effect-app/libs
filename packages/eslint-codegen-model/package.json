@@ -1,7 +1,10 @@
 {
   "name": "@effect-app/eslint-codegen-model",
   "description": "Contains eslint helpers",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/cli.js",
+    "./src/cli.ts"
+  ],
   "type": "module",
   "version": "2.0.1",
   "repository": {

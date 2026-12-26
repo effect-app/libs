@@ -94,12 +94,9 @@
   },
   "gitHead": "bd8e27eea3eff97db8739d577d67e7336c078d28",
   "sideEffects": [
-    "./dist/faker.js",
-    "./faker",
-    "./src/faker",
-    "./dist/faker",
-    "./dist/src/faker.js",
-    "./dist/faker.js"
+    "./bin.js",
+    "./dist/index.js",
+    "./src/index.ts"
   ],
   "publishConfig": {
     "directory": ".publish",

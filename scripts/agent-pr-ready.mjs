@@ -55,7 +55,5 @@ if (status !== 0) {
   process.exit(status)
 }
 
-console.error(
-  "agent pr:ready: ok — PR is ready; CI re-runs with e2e enabled (ready_for_review; not draft mini baseline)"
-)
+console.error("agent pr:ready: ok — PR is ready; CI runs the full type check, build and tests")
 process.exit(0)

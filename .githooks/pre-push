@@ -1,6 +1,6 @@
 # Agent-only ship gate (humans: no-op). See scripts/agent-pre-push.mjs.
-# Every push (draft included): check + lint + test. No browser/API suite exists
-# here, so there is nothing a draft could usefully defer.
+# Every push: format, types and lint of what changed, plus the changed test files.
+# The full suites run in CI.
 # Publish: pnpm pr:ready, or raw `gh pr ready` — the shim runs the same gate first.
 #
 # Humans: SKIP_AGENT_PREPUSH=1 git push

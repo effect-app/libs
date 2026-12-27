@@ -22,22 +22,21 @@ Always open a PR for agent work that changes the repo — do not leave finished 
 fires only for coding agents (`GROK_AGENT` / `T3_AGENT` / `AI_AGENT` / Claude /
 Cursor / Codex env markers).
 
-It runs on **every** agent push — draft, ready, or no PR at all. There is no
-browser or API suite here that a draft could usefully defer, and a pushed commit
-that does not compile or whose tests fail is worth nothing to a reviewer whatever
-the PR says.
+It runs on **every** agent push — draft, ready, or no PR at all — and checks only
+what the branch changed: the format of the changed files, `check` and `lint` of
+the changed packages, and the changed test files.
 
-The gate is `pnpm check` → `pnpm lint` → `pnpm format:check` → `pnpm test`, which is what CI runs and
-nothing more. This is a library monorepo — no application to stand up, no browser
-suite — so the unit run _is_ the gate. It caches the validated HEAD SHA in
+**The full type check, lint, build and test suites run in CI**, on every PR, drafts
+included. Never run them locally before a commit, a push or publishing; read the
+result in CI. The gate caches the validated HEAD SHA in
 `.run/agent-ship-gate.json`, so **one commit is validated once** however many
 times you push or publish it. Force a re-run with `AGENT_SHIP_GATE_FORCE=1`.
 
 **Do not hand-run `pnpm check` / `lint` / `test` as routine verification.**
 Validating the same commit repeatedly costs the same each time and proves nothing
 the first run did not. While iterating, narrow proof is the right tool — the one
-test you are fixing, or a typecheck of the package you touched. Whole-gate runs
-belong to the push.
+test you are fixing, or a typecheck of the package you touched. If you change code
+whose tests you did not touch, run the test files that cover it.
 
 `.envrc` puts the `gh` shim on `PATH`; run **`direnv allow`** once after cloning
 (`command -v gh` should print `.tools/bin/gh`). Never `--no-verify`, and never set
@@ -78,8 +77,7 @@ Anti-patterns that mean you skipped the checklist:
 ### Validation
 
 The ship gate owns validation — see _The gate runs the checks — you do not_. It
-runs `pnpm check` → `pnpm lint` → `pnpm format:check` → `pnpm test` on every push and on publish, once
-per commit.
+checks what changed on every push and on publish, once per commit; CI runs everything.
 
 `pnpm lint-fix` and `pnpm format` (in that order — lint auto-fixes first, then formatting) are the things worth running by hand, because they _write_, and the gate only reports what they would
 have fixed. Run them when you are done editing, stage what they change, then push.

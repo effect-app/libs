@@ -9,8 +9,8 @@ const oxfmt = "oxfmt --config .oxfmtrc.json --no-error-on-unmatched-pattern --wr
  * below are disjoint for the same reason.
  *
  * `oxlint` here is the fast, non-type-aware pass — what can run per file in the
- * time a commit should take. The full `--type-aware` lint and the format check
- * still run in the ship gate and in CI, so this narrows the feedback loop rather
+ * time a commit should take. The `--type-aware` lint and the format check still run
+ * in the ship gate (what changed) and in CI (everything), so this narrows the feedback loop rather
  * than replacing them.
  *
  * `--no-error-on-unmatched-pattern` is required, not cosmetic: `.oxlintrc.json`

@@ -8,19 +8,13 @@
  * runs the same gate whichever way it is reached: `pnpm pr:ready` explicitly, or
  * raw `gh pr ready`, which the shim gates rather than refuses.
  *
- * Ship gate — the JS quality path CI runs, and nothing else:
- *   1. `pnpm check`        — tsrs --build ./tsconfig.all.json
- *   2. `pnpm lint`
- *   3. `pnpm format:check` — oxfmt --check .
- *   4. `pnpm test`         — pnpm -r --no-bail test:run
+ * Ship gate — quick checks of what the branch changed against `origin/main`:
+ *   1. `oxfmt --check` on the changed files
+ *   2. `check` and `lint` of each changed package
+ *   3. the changed test files
  *
- * This is a library monorepo: there is no application to stand up and no browser
- * suite, so the unit run is the whole story. That keeps the gate honest about
- * being the same thing CI runs (`ci.yml` runs `pnpm lint` and `pnpm test`)
- * rather than a superset nobody else executes — and it is why draft pushes are
- * not exempted here: there is no expensive half to defer, only the checks that
- * decide whether the pushed commit is worth anyone's attention. The SHA cache
- * below keeps that from being paid twice.
+ * The full type check, lint, build and test suites run in CI (`ci.yml`) on every
+ * pull request, drafts included. Never add them here.
  *
  * Checks run **once**, at the right moment: the validated HEAD SHA is cached
  * under `.run/`, so a commit is never re-validated because it was pushed twice.
@@ -31,6 +25,7 @@
  * Agents must never set that flag or use git push --no-verify.
  */
 import { spawnSync } from "node:child_process"
+import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import process from "node:process"
 import { fileURLToPath } from "node:url"
@@ -66,7 +61,7 @@ const run = (label, args, opts = {}) => {
   console.error(`agent ship-gate: ${label}`)
   const result = spawnSync(args[0], args.slice(1), {
     stdio: "inherit",
-    shell: true,
+    shell: false,
     cwd: opts.cwd ?? process.cwd(),
     env: opts.env ?? process.env
   })
@@ -82,6 +77,68 @@ export const isWorktreeClean = (root = process.cwd(), opts = {}) => {
     opts.runGit ?? ((args, runOpts) => spawnSync("git", args, { cwd: runOpts.cwd, encoding: "utf8", shell: false }))
   const result = runGit(["status", "--porcelain=v1", "--untracked-files=normal"], { cwd: root })
   return result.status === 0 && String(result.stdout ?? "").trim() === ""
+}
+
+/**
+ * Files the branch adds or changes against `origin/main`. Stops when git cannot
+ * tell: an empty list would pass the gate without checking anything.
+ *
+ * @param {string} root
+ */
+const readChangedFiles = (root) => {
+  const result = spawnSync("git", ["diff", "--name-only", "-z", "--diff-filter=d", "origin/main...HEAD"], {
+    cwd: root,
+    encoding: "utf8",
+    shell: false
+  })
+  if (result.status !== 0) {
+    console.error(`agent ship-gate: cannot compare with origin/main — ${String(result.stderr ?? "").trim()}`)
+    process.exit(1)
+  }
+  return result.stdout.split("\0").filter(Boolean)
+}
+
+/**
+ * Which quick checks the changed files need. Root files (lockfile, tsconfig) only
+ * get the format check: what they do to every package is for CI to find out.
+ *
+ * @param {string[]} files
+ * @param {(dir: string) => Record<string, string>} readScripts `scripts` of the package in `dir`
+ * @returns {{ label: string, args: string[], dir: string }[]}
+ */
+export const planShipGate = (files, readScripts) => {
+  if (files.length === 0) return []
+  const steps = [
+    {
+      label: "format of the changed files",
+      args: ["oxfmt", "--check", "--no-error-on-unmatched-pattern", ...files],
+      dir: "."
+    }
+  ]
+  const dirs = [...new Set(files.flatMap((file) => /^packages\/[^/]+(?=\/)/.exec(file)?.[0] ?? []))].sort()
+  for (const dir of dirs) {
+    const own = files.filter((file) => file.startsWith(`${dir}/`)).map((file) => file.slice(dir.length + 1))
+    if (own.every((file) => file.endsWith(".md"))) continue
+    const scripts = readScripts(dir)
+    for (const script of ["check", "lint"]) {
+      if (scripts[script]) steps.push({ label: `${dir}: ${script}`, args: ["pnpm", "run", script], dir })
+    }
+    const tests = own.filter((file) => /\.test\.[cm]?tsx?$/.test(file))
+    if (tests.length > 0 && scripts["test:run"]) {
+      steps.push({
+        label: `${dir}: changed tests`,
+        args: ["pnpm", "exec", "vitest", "run", "--passWithNoTests", ...tests],
+        dir
+      })
+    }
+  }
+  return steps
+}
+
+/** @param {string} root */
+const readPackageScripts = (root) => (/** @type {string} */ dir) => {
+  const file = path.join(root, dir, "package.json")
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")).scripts ?? {}) : {}
 }
 
 /**
@@ -113,10 +170,9 @@ export const runAgentShipGate = async (opts = {}) => {
     return { status: "cached", sha: headSha }
   }
 
-  run("pnpm check", ["pnpm", "check"], { cwd: root, env })
-  run("pnpm lint", ["pnpm", "lint"], { cwd: root, env })
-  run("pnpm format:check", ["pnpm", "format:check"], { cwd: root, env })
-  run("pnpm test", ["pnpm", "test"], { cwd: root, env })
+  for (const step of planShipGate(readChangedFiles(root), readPackageScripts(root))) {
+    run(step.label, step.args, { cwd: path.join(root, step.dir), env })
+  }
 
   if (!isWorktreeClean(root)) {
     console.error("agent ship-gate: validation rewrote files — commit the changes, then push again")
